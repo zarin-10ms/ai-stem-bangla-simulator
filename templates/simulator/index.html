@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI STEM Bangla Simulator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="hero">
+            <div class="hero-badge">বাংলা STEM • AI Video Simulator</div>
+            <h1>AI STEM Bangla Simulator</h1>
+            <p class="hero-copy">
+                যেকোনো STEM টপিক লিখুন, AI ব্যাখ্যা তৈরি করবে, সঠিক অ্যানিমেশন বেছে নেবে, আর Bangla voice দিয়ে ভিডিওর মতো দেখাবে।
+            </p>
+
+            <form id="topicForm" class="input-card">
+                {% csrf_token %}
+                <label for="topicInput">আপনার টপিক লিখুন</label>
+                <div class="input-row">
+                    <input
+                        id="topicInput"
+                        type="text"
+                        placeholder="যেমন: নিউটনের দ্বিতীয় সূত্র"
+                        autocomplete="off"
+                        required
+                    >
+                    <button id="generateBtn" type="submit">ভিডিও বানাও</button>
+                </div>
+                <div class="chips">
+                    <button type="button" data-topic="নিউটনের দ্বিতীয় সূত্র">নিউটনের দ্বিতীয় সূত্র</button>
+                    <button type="button" data-topic="সালোকসংশ্লেষণ">সালোকসংশ্লেষণ</button>
+                    <button type="button" data-topic="বিদ্যুৎ প্রবাহ">বিদ্যুৎ প্রবাহ</button>
+                    <button type="button" data-topic="ভগ্নাংশ">ভগ্নাংশ</button>
+                    <button type="button" data-topic="পরমাণুর গঠন">পরমাণুর গঠন</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="studio-grid">
+            <div class="video-panel" id="videoPanel">
+                <div class="panel-topbar">
+                    <span class="live-dot"></span>
+                    <span>AI Generated Educational Scene</span>
+                    <button id="fullscreenBtn" class="ghost-btn" type="button">Fullscreen</button>
+                </div>
+
+                <div id="loader" class="loader hidden">
+                    <div class="orbit"></div>
+                    <p>AI ভিডিও তৈরি করছে...</p>
+                </div>
+
+                <canvas id="simCanvas" width="960" height="540"></canvas>
+
+                <div class="subtitle-box">
+                    <h2 id="resultTitle">আপনার STEM টপিক লিখুন</h2>
+                    <p id="subtitleText">AI ব্যাখ্যা ও অ্যানিমেশন এখানে দেখা যাবে।</p>
+                </div>
+            </div>
+
+
+<div class="status-mini hidden">
+    <strong id="templateName">waiting</strong>
+    <strong id="statusText">Ready</strong>
+</div>
+
+                <div class="button-stack">
+    
+                    <button id="screenshotBtn" type="button">📸 Screenshot</button>
+                </div>
+<div class="physics-card hidden" id="physicsCard">
+    <h3>Newton Calculator</h3>
+    <p>যেকোনো ২টি মান দিন, বাকি ১টি নিজে বের হবে।</p>
+
+    <label>Force, F</label>
+    <input id="forceInput" type="number" step="any" placeholder="যেমন: 20">
+
+    <label>Mass, m</label>
+    <input id="massInput" type="number" step="any" placeholder="যেমন: 5">
+
+    <label>Acceleration, a</label>
+    <input id="accelInput" type="number" step="any" placeholder="যেমন: 4">
+
+    <button id="calcPhysicsBtn" type="button">Calculate</button>
+    <button id="clearPhysicsBtn" type="button">Clear</button>
+
+    <div id="calcResult" class="calc-result">F = m × a</div>
+</div>
+<div class="fraction-card hidden" id="fractionCard">
+    <h3>Fraction Calculator</h3>
+    <p>দুইটি ভগ্নাংশ দিন, অপারেশন বেছে নিন, উত্তর দেখুন।</p>
+
+    <label>First Fraction</label>
+    <input id="fractionOne" type="text" placeholder="যেমন: 1/2">
+
+    <label>Operation</label>
+    <select id="fractionOperation">
+        <option value="add">যোগ</option>
+        <option value="subtract">বিয়োগ</option>
+        <option value="multiply">গুণ</option>
+        <option value="divide">ভাগ</option>
+    </select>
+
+    <label>Second Fraction</label>
+    <input id="fractionTwo" type="text" placeholder="যেমন: 1/3">
+
+    <button id="calcFractionBtn" type="button">Calculate</button>
+    <button id="clearFractionBtn" type="button">Clear</button>
+
+    <div id="fractionResult" class="calc-result">উত্তর এখানে দেখা যাবে</div>
+</div>
+<div class="atom-card hidden" id="atomCard">
+    <h3>Atom Calculator</h3>
+    <p>Atomic Number ও Mass Number দিলে Proton, Neutron, Electron বের হবে।</p>
+
+    <label>Atomic Number, Z</label>
+    <input id="atomicNumberInput" type="number" placeholder="যেমন: 6">
+
+    <label>Mass Number, A</label>
+    <input id="massNumberInput" type="number" placeholder="যেমন: 12">
+
+    <button id="calcAtomBtn" type="button">Calculate</button>
+    <button id="clearAtomBtn" type="button">Clear</button>
+
+    <div id="atomResult" class="calc-result">
+        Proton = Z, Neutron = A - Z, Electron = Z
+    </div>
+</div>
+
+                <div class="tips-card">
+                    <h3>Tip</h3>
+                    <p>প্রতিদিন অল্প হলেও পড়ার অভ্যাস কর</p>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <script src="{% static 'js/animations.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
